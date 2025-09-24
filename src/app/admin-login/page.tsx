@@ -15,9 +15,11 @@ import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/logo";
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
+import { useRouter } from 'next/navigation';
 
 export default function AdminLoginPage() {
   const supabase = createClient();
+  const router = useRouter();
   
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -34,9 +36,9 @@ export default function AdminLoginPage() {
     if (error) {
       setError(error.message);
     } else {
-      // Use window.location.href to force a full page refresh
-      // This ensures the middleware has the latest session info
-      window.location.href = '/admin/dashboard';
+      // Use router.push for client-side navigation
+      // This allows Next.js to handle the transition smoothly
+      router.push('/admin/dashboard');
     }
   };
 

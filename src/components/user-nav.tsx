@@ -13,24 +13,34 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { CreditCard, LogOut, Settings, User } from "lucide-react";
 import Link from 'next/link';
+import type { User as SupabaseUser } from '@supabase/supabase-js';
 
-export function UserNav() {
+export function UserNav({ user }: { user: SupabaseUser | null}) {
+  const getInitials = (name: string | undefined) => {
+    if (!name) return 'SN';
+    const names = name.split(' ');
+    if (names.length > 1) {
+      return names[0][0] + names[names.length - 1][0];
+    }
+    return name.substring(0, 2);
+  }
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-9 w-9">
-            <AvatarImage src="https://i.pravatar.cc/150?u=a042581f4e29026704d" alt="@shadcn" />
-            <AvatarFallback>SN</AvatarFallback>
+            <AvatarImage src={user?.user_metadata.avatar_url} alt={user?.user_metadata.full_name || 'User'} />
+            <AvatarFallback>{getInitials(user?.user_metadata.full_name)}</AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">SaaSNext User</p>
+            <p className="text-sm font-medium leading-none">{user?.user_metadata.full_name || 'SaaSNext User'}</p>
             <p className="text-xs leading-none text-muted-foreground">
-              user@saasnext.com
+              {user?.email}
             </p>
           </div>
         </DropdownMenuLabel>
@@ -51,7 +61,7 @@ export function UserNav() {
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link href="/">
+          <Link href="/login">
             <LogOut className="mr-2 h-4 w-4" />
             <span>Log out</span>
           </Link>

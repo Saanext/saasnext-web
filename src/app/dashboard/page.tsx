@@ -32,11 +32,16 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { projects, invoices, clients } from "@/lib/data";
+import { createClient } from "@/lib/supabase/server";
 
-export default function Dashboard() {
-    const client = clients[0];
-    const clientProjects = projects.filter(p => p.clientId === client.id);
-    const clientInvoices = invoices.filter(i => i.clientId === client.id);
+export default async function Dashboard() {
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+
+    const client = clients.find(c => c.email === user?.email);
+    const clientProjects = client ? projects.filter(p => p.clientId === client.id) : [];
+    const clientInvoices = client ? invoices.filter(i => i.clientId === client.id) : [];
+    const totalBudget = clientProjects.reduce((acc, p) => acc + p.budget, 0);
 
   return (
     <>
@@ -49,7 +54,7 @@ export default function Dashboard() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">$35,000.00</div>
+            <div className="text-2xl font-bold">${totalBudget.toLocaleString()}.00</div>
             <p className="text-xs text-muted-foreground">
               Total budget across all projects
             </p>

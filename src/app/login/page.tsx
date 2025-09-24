@@ -44,6 +44,7 @@ export default function LoginPage() {
       setError(error.message);
     } else {
       router.push('/dashboard');
+      router.refresh();
     }
   };
 
@@ -59,6 +60,7 @@ export default function LoginPage() {
       setError(error.message);
     } else {
       router.push('/dashboard');
+      router.refresh();
     }
   };
 
@@ -122,7 +124,7 @@ export default function LoginPage() {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="password-register">Password</Label>
-                    <Input id="password-register" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+                    <Input id="password-register" type="password" value={password} onChange={(e) => setPassword(e.g.target.value)} />
                   </div>
                   {error && <p className="text-destructive text-sm">{error}</p>}
                 </CardContent>

@@ -36,10 +36,8 @@ export default function AdminLoginPage() {
     if (error) {
       setError(error.message);
     } else {
-      // Refresh the page to ensure the middleware has the latest session
+      // Refresh the current route to allow middleware to handle redirection
       router.refresh();
-      // Then, push to the dashboard
-      router.push('/admin/dashboard');
     }
   };
 

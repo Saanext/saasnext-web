@@ -1,6 +1,9 @@
 
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { type NextRequest, NextResponse } from 'next/server'
+import { config } from 'dotenv'
+
+config({ path: '.env.local' });
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({

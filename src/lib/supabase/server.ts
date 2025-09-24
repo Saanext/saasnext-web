@@ -1,5 +1,8 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { cookies } from 'next/headers'
+import { config } from 'dotenv'
+
+config({ path: '.env.local' });
 
 export function createClient() {
   const cookieStore = cookies()

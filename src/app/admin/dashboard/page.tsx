@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Card,
   CardContent,
@@ -16,14 +18,11 @@ import {
 import { Badge } from "@/components/ui/badge";
 import {
   Activity,
-  ArrowUpRight,
   CreditCard,
   DollarSign,
   Users,
   Package,
 } from "lucide-react";
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
 import { StatCard } from "@/components/stat-card";
 import {
   Bar,

@@ -1,11 +1,9 @@
 
 import { type NextRequest, NextResponse } from 'next/server'
 import { updateSession } from '@/lib/supabase/middleware'
-import { createServerClient } from '@supabase/ssr'
 
 export async function middleware(request: NextRequest) {
-  // This will refresh the session cookie if needed
-  const { response, supabase } = await updateSession(request)
+  const { supabase, response } = await updateSession(request)
 
   const {
     data: { session },
@@ -13,8 +11,8 @@ export async function middleware(request: NextRequest) {
 
   const { pathname } = request.nextUrl
 
-  // Protected route definitions
-  const adminRoutes = ['/admin'];
+  // Route definitions
+  const adminRoutes = ['/admin', '/admin/dashboard', '/admin/clients', '/admin/projects', '/admin/invoices', '/admin/requests'];
   const clientRoutes = ['/dashboard'];
   const authRoutes = ['/login', '/admin-login'];
 
@@ -22,37 +20,37 @@ export async function middleware(request: NextRequest) {
   const isAdminRoute = adminRoutes.some((r) => pathname.startsWith(r));
   const isClientRoute = clientRoutes.some((r) => pathname.startsWith(r));
 
-  if (!session) {
-    // If not logged in, allow access only to public/auth pages
-    if (isAdminRoute || isClientRoute) {
-      const redirectUrl = isAdminRoute ? '/admin-login' : '/login';
-      return NextResponse.redirect(new URL(redirectUrl, request.url))
+  if (session) {
+    let userRole = 'user';
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', session.user.id)
+      .single()
+    
+    if (profile) {
+      userRole = profile.role;
     }
-    return response;
-  }
 
-  // If user is logged in
-  let userRole = 'user';
-  // Fetch user's role from profiles table
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', session.user.id)
-    .single()
-  
-  if (profile) {
-    userRole = profile.role;
-  }
-  
-  // If logged-in user tries to access auth pages, redirect them
-  if (isAuthRoute) {
-    const redirectUrl = userRole === 'admin' ? '/admin/dashboard' : '/dashboard';
-    return NextResponse.redirect(new URL(redirectUrl, request.url));
-  }
-  
-  // If a non-admin tries to access an admin route, redirect them
-  if (isAdminRoute && userRole !== 'admin') {
-    return NextResponse.redirect(new URL('/dashboard', request.url));
+    // If a logged-in user tries to access an auth page, redirect them
+    if (isAuthRoute) {
+      const redirectUrl = userRole === 'admin' ? '/admin/dashboard' : '/dashboard';
+      return NextResponse.redirect(new URL(redirectUrl, request.url));
+    }
+    
+    // If a non-admin tries to access an admin route, redirect them
+    if (isAdminRoute && userRole !== 'admin') {
+      return NextResponse.redirect(new URL('/dashboard', request.url));
+    }
+
+  } else {
+    // If not logged in, redirect protected routes to login pages
+    if (isAdminRoute) {
+      return NextResponse.redirect(new URL('/admin-login', request.url))
+    }
+    if (isClientRoute) {
+      return NextResponse.redirect(new URL('/login', request.url))
+    }
   }
 
   return response

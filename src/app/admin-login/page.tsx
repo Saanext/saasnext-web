@@ -36,8 +36,9 @@ export default function AdminLoginPage() {
     if (error) {
       setError(error.message);
     } else {
-      // Use router.push for client-side navigation
-      // This allows Next.js to handle the transition smoothly
+      // Refresh the page to ensure the middleware has the latest session
+      router.refresh();
+      // Then, push to the dashboard
       router.push('/admin/dashboard');
     }
   };

@@ -16,10 +16,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Logo } from "@/components/logo";
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
-import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
-  const router = useRouter();
   const supabase = createClient();
   
   const [email, setEmail] = useState('');
@@ -43,7 +41,9 @@ export default function LoginPage() {
     if (error) {
       setError(error.message);
     } else {
-      router.push('/dashboard');
+      // Use window.location.href to force a full page refresh
+      // This ensures the middleware has the latest session info
+      window.location.href = '/dashboard';
     }
   };
 
@@ -58,7 +58,9 @@ export default function LoginPage() {
     if (error) {
       setError(error.message);
     } else {
-      router.push('/dashboard');
+      // Use window.location.href to force a full page refresh
+      // This ensures the middleware has the latest session info
+      window.location.href = '/dashboard';
     }
   };
 

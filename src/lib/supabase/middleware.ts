@@ -55,8 +55,7 @@ export async function updateSession(request: NextRequest) {
     }
   )
 
-  // This will refresh the session cookie if needed
   await supabase.auth.getUser()
 
-  return response
+  return { supabase, response }
 }

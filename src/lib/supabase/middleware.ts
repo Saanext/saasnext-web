@@ -1,5 +1,6 @@
+
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
-import { type NextRequest, type NextResponse } from 'next/server'
+import { type NextRequest, NextResponse } from 'next/server'
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({
@@ -54,6 +55,7 @@ export async function updateSession(request: NextRequest) {
     }
   )
 
+  // This will refresh the session cookie if needed
   await supabase.auth.getUser()
 
   return response

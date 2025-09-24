@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -14,8 +15,53 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Logo } from "@/components/logo";
 import Link from 'next/link';
+import { createClient } from '@/lib/supabase/client';
+import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
+  const router = useRouter();
+  const supabase = createClient();
+  
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [error, setError] = useState<string | null>(null);
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: fullName,
+        }
+      }
+    });
+
+    if (error) {
+      setError(error.message);
+    } else {
+      router.push('/dashboard');
+    }
+  };
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (error) {
+      setError(error.message);
+    } else {
+      router.push('/dashboard');
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-b from-background to-secondary/50">
       <div className="w-full max-w-md space-y-8">
@@ -29,57 +75,63 @@ export default function LoginPage() {
               <TabsTrigger value="register">Register</TabsTrigger>
             </TabsList>
             <TabsContent value="login">
-              <CardHeader>
-                <CardTitle className="font-headline">Client Portal</CardTitle>
-                <CardDescription>
-                  Welcome back! Access your dashboard.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="email-login">Email</Label>
-                  <Input id="email-login" type="email" placeholder="m@example.com" />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="password-login">Password</Label>
-                  <Input id="password-login" type="password" />
-                </div>
-              </CardContent>
-              <CardFooter className="flex-col gap-4">
-                <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground" asChild>
-                  <Link href="/dashboard">Login</Link>
-                </Button>
-                <p className="text-xs text-muted-foreground">
-                  Admin? <Link href="/admin-login" className="text-accent underline">Login here</Link>
-                </p>
-              </CardFooter>
+              <form onSubmit={handleLogin}>
+                <CardHeader>
+                  <CardTitle className="font-headline">Client Portal</CardTitle>
+                  <CardDescription>
+                    Welcome back! Access your dashboard.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="email-login">Email</Label>
+                    <Input id="email-login" type="email" placeholder="m@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="password-login">Password</Label>
+                    <Input id="password-login" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+                  </div>
+                   {error && <p className="text-destructive text-sm">{error}</p>}
+                </CardContent>
+                <CardFooter className="flex-col gap-4">
+                  <Button type="submit" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
+                    Login
+                  </Button>
+                  <p className="text-xs text-muted-foreground">
+                    Admin? <Link href="/admin-login" className="text-accent underline">Login here</Link>
+                  </p>
+                </CardFooter>
+              </form>
             </TabsContent>
             <TabsContent value="register">
-              <CardHeader>
-                <CardTitle className="font-headline">Create an Account</CardTitle>
-                <CardDescription>
-                  Join us to manage your projects seamlessly.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                 <div className="space-y-2">
-                  <Label htmlFor="name-register">Full Name</Label>
-                  <Input id="name-register" placeholder="John Doe" />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="email-register">Email</Label>
-                  <Input id="email-register" type="email" placeholder="m@example.com" />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="password-register">Password</Label>
-                  <Input id="password-register" type="password" />
-                </div>
-              </CardContent>
-              <CardFooter>
-                <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground" asChild>
-                  <Link href="/dashboard">Register</Link>
-                </Button>
-              </CardFooter>
+              <form onSubmit={handleRegister}>
+                <CardHeader>
+                  <CardTitle className="font-headline">Create an Account</CardTitle>
+                  <CardDescription>
+                    Join us to manage your projects seamlessly.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="name-register">Full Name</Label>
+                    <Input id="name-register" placeholder="John Doe" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="email-register">Email</Label>
+                    <Input id="email-register" type="email" placeholder="m@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="password-register">Password</Label>
+                    <Input id="password-register" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+                  </div>
+                  {error && <p className="text-destructive text-sm">{error}</p>}
+                </CardContent>
+                <CardFooter>
+                  <Button type="submit" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
+                    Register
+                  </Button>
+                </CardFooter>
+              </form>
             </TabsContent>
           </Tabs>
         </Card>
